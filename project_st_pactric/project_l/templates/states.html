@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Workout Quest</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+
+        :root {
+            --primary-color: #00ffff; /* Cyan */
+            --secondary-color: #ff00ff; /* Magenta */
+            --success-color: #00ff00; /* Green */
+            --warning-color: #ffaa00; /* Orange */
+            --bg-dark: #0a0a0a;
+            --bg-darker: #050505;
+            --text-light: #e0e0e0;
+            --border-color: #333;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(0, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 0, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(0, 255, 0, 0.05) 0%, transparent 50%);
+            color: var(--text-light);
+            font-family: 'Orbitron', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .solo-leveling-window {
+            width: 450px;
+            border: 1px solid var(--primary-color);
+            box-shadow: 
+                0 0 20px var(--primary-color), 
+                inset 0 0 20px rgba(0, 255, 255, 0.1);
+            background-color: rgba(10, 10, 30, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 20px;
+            position: relative;
+            animation: fadeIn 1s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .window-header {
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .window-header h1 {
+            margin: 0;
+            font-size: 1.8em;
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--primary-color);
+            text-shadow: 0 0 10px var(--primary-color);
+        }
+
+        .window-header .subtitle {
+            font-size: 0.8em;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .quest-log {
+            margin-bottom: 20px;
+        }
+
+        .quest-item {
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quest-item:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+        }
+
+        .quest-item.completed {
+            border-color: var(--success-color);
+            background-color: rgba(0, 255, 0, 0.05);
+        }
+
+        .quest-item.completed::after {
+            content: '✓';
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 1.5em;
+            color: var(--success-color);
+            text-shadow: 0 0 5px var(--success-color);
+        }
+
+        .quest-title {
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+
+        .quest-description {
+            font-size: 0.9em;
+            color: #aaa;
+            margin-bottom: 12px;
+        }
+
+        .quest-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quest-controls input {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #555;
+            color: #fff;
+            padding: 8px;
+            border-radius: 5px;
+            width: 80px;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .quest-controls button {
+            background: transparent;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+        }
+
+        .quest-controls button:hover:not(:disabled) {
+            background-color: var(--primary-color);
+            color: var(--bg-dark);
+            box-shadow: 0 0 10px var(--primary-color);
+        }
+
+        .quest-controls button:disabled {
+            border-color: #555;
+            color: #555;
+            cursor: not-allowed;
+        }
+
+        .stats-panel {
+            border-top: 1px solid var(--border-color);
+            padding-top: 15px;
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-label {
+            font-size: 0.8em;
+            color: #888;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: var(--secondary-color);
+            text-shadow: 0 0 5px var(--secondary-color);
+        }
+
+        /* --- LEVEL UP MODAL --- */
+        .level-up-modal {
+            display: none; /* Hidden by default */
+            position: fixed; /* Stay in place */
+            z-index: 1000; /* Sit on top */
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto; /* Enable scroll if needed */
+            background-color: rgba(0, 0, 0, 0.85); /* Black w/ opacity */
+            justify-content: center;
+            align-items: center;
+            animation: modalFadeIn 0.5s;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .level-up-content {
+            background-color: var(--bg-darker);
+            margin: auto;
+            padding: 40px;
+            border: 2px solid var(--success-color);
+            width: 50%;
+            max-width: 400px;
+            text-align: center;
+            border-radius: 12px;
+            box-shadow: 0 0 30px var(--success-color), inset 0 0 20px rgba(0, 255, 0, 0.1);
+            animation: modalSlideIn 0.7s, pulse 1.5s infinite;
+        }
+
+        @keyframes modalSlideIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 30px var(--success-color), inset 0 0 20px rgba(0, 255, 0, 0.1); }
+            50% { box-shadow: 0 0 50px var(--success-color), inset 0 0 30px rgba(0, 255, 0, 0.2); }
+            100% { box-shadow: 0 0 30px var(--success-color), inset 0 0 20px rgba(0, 255, 0, 0.1); }
+        }
+
+        .level-up-content h2 {
+            font-size: 3em;
+            font-weight: 900;
+            color: var(--success-color);
+            text-shadow: 0 0 15px var(--success-color);
+            margin: 0;
+        }
+
+        .level-up-content .new-level {
+            font-size: 1.5em;
+            margin: 20px 0;
+            color: var(--text-light);
+        }
+
+        .level-up-content .new-level span {
+            color: var(--secondary-color);
+            font-weight: 700;
+            font-size: 1.2em;
+        }
+
+        .level-up-content button {
+            background-color: var(--success-color);
+            color: var(--bg-dark);
+            border: none;
+            padding: 15px 30px;
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            font-size: 1.2em;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            margin-top: 10px;
+        }
+
+        .level-up-content button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px var(--success-color);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="solo-leveling-window">
+        <div class="window-header">
+            <h1>Daily Quest Log</h1>
+            <div class="subtitle">[Date: <span id="current-date"></span>]</div>
+        </div>
+
+        <div class="quest-log" id="questLog">
+            <!-- Quests will be generated by JavaScript -->
+        </div>
+
+        <div class="stats-panel">
+            <div class="stat">
+                <span class="stat-label">Level</span>
+                <span class="stat-value" id="user-level">100</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">EXP</span>
+                <span class="stat-value" id="user-exp">0 / 5000</span>
+            </div>
+             <div class="stat">
+                <span class="stat-label">Daily Streak</span>
+                <span class="stat-value" id="user-streak">0</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- The Level Up Modal -->
+    <div id="levelUpModal" class="level-up-modal">
+        <div class="level-up-content">
+            <h2>LEVEL UP!</h2>
+            <p class="new-level">You have reached Level <span id="modal-new-level">101</span></p>
+            <button id="doneButton">DONE</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DATA ---
+            const quests = [
+                { id: 'squats', title: '[Quest] G-Rank: Lower Body Reinforcement', description: 'Complete 50 Squats.', target: 50, expReward: 50 },
+                { id: 'pushups', title: '[Quest] G-Rank: Upper Body Reinforcement', description: 'Complete 40 Push-ups.', target: 40, expReward: 50 },
+                { id: 'situps', title: '[Quest] G-Rank: Core Conditioning', description: 'Complete 50 Sit-ups.', target: 50, expReward: 50 },
+                { id: 'run', title: '[Quest] F-Rank: Endurance Trial', description: 'Complete a 10km Run.', target: 1, expReward: 150, unit: 'session(s)' }
+            ];
+
+            // --- STATE ---
+            let userStats = {
+                level: 100, // Starting level is now 100
+                exp: 0,
+                expToNext: 5000, // Higher EXP needed for higher levels
+                streak: parseInt(localStorage.getItem('workoutStreak') || '0')
+            };
+            let completedQuests = new Set(JSON.parse(localStorage.getItem('completedQuestsToday') || '[]'));
+
+            // --- DOM ELEMENTS ---
+            const questLogEl = document.getElementById('questLog');
+            const userLevelEl = document.getElementById('user-level');
+            const userExpEl = document.getElementById('user-exp');
+            const userStreakEl = document.getElementById('user-streak');
+            const currentDateEl = document.getElementById('current-date');
+            const levelUpModal = document.getElementById('levelUpModal');
+            const modalNewLevelEl = document.getElementById('modal-new-level');
+            const doneButton = document.getElementById('doneButton');
+
+
+            // --- INITIALIZATION ---
+            function init() {
+                const today = new Date().toLocaleDateString();
+                const lastWorkoutDate = localStorage.getItem('lastWorkoutDate');
+                
+                if (lastWorkoutDate !== today) {
+                    completedQuests.clear();
+                    localStorage.removeItem('completedQuestsToday');
+                    if (lastWorkoutDate !== new Date(Date.now() - 86400000).toLocaleDateString()) {
+                        userStats.streak = 0;
+                    }
+                }
+
+                currentDateEl.textContent = today;
+                renderQuests();
+                updateStatsDisplay();
+            }
+
+            // --- RENDERING ---
+            function renderQuests() {
+                questLogEl.innerHTML = '';
+                quests.forEach(quest => {
+                    const questEl = document.createElement('div');
+                    questEl.className = 'quest-item';
+                    questEl.id = `quest-${quest.id}`;
+
+                    const isCompleted = completedQuests.has(quest.id);
+                    if (isCompleted) {
+                        questEl.classList.add('completed');
+                    }
+
+                    questEl.innerHTML = `
+                        <div class="quest-title">${quest.title}</div>
+                        <div class="quest-description">${quest.description}</div>
+                        <div class="quest-controls">
+                            <input type="number" id="input-${quest.id}" placeholder="Reps" min="0" ${isCompleted ? 'disabled' : ''}>
+                            <button id="btn-${quest.id}" onclick="completeQuest('${quest.id}')" ${isCompleted ? 'disabled' : ''}>Complete</button>
+                        </div>
+                    `;
+                    questLogEl.appendChild(questEl);
+                });
+            }
+
+            // --- CORE LOGIC ---
+            window.completeQuest = function(questId) {
+                if (completedQuests.has(questId)) return;
+
+                const quest = quests.find(q => q.id === questId);
+                const inputEl = document.getElementById(`input-${questId}`);
+                const value = parseInt(inputEl.value);
+
+                if (!value || value < quest.target) {
+                    alert(`[System] Insufficient repetitions! Target: ${quest.target}.`);
+                    return;
+                }
+
+                completedQuests.add(questId);
+                localStorage.setItem('completedQuestsToday', JSON.stringify([...completedQuests]));
+                localStorage.setItem('lastWorkoutDate', new Date().toLocaleDateString());
+                
+                const questEl = document.getElementById(`quest-${questId}`);
+                questEl.classList.add('completed');
+                inputEl.disabled = true;
+                document.getElementById(`btn-${questId}`).disabled = true;
+
+                // Grant rewards and check for level up
+                checkForLevelUp(quest.expReward);
+                
+                if (completedQuests.size === quests.length) {
+                    userStats.streak++;
+                    localStorage.setItem('workoutStreak', userStats.streak.toString());
+                    updateStatsDisplay();
+                    checkForLevelUp(100); // Streak bonus
+                }
+            };
+            
+            function checkForLevelUp(expGained) {
+                userStats.exp += expGained;
+                let leveledUp = false;
+                while (userStats.exp >= userStats.expToNext) {
+                    userStats.exp -= userStats.expToNext;
+                    userStats.level++;
+                    userStats.expToNext = userStats.level * 50; // Simple scaling
+                    leveledUp = true;
+                }
+
+                if (leveledUp) {
+                    // Show modal instead of a small notification
+                    modalNewLevelEl.textContent = userStats.level;
+                    levelUpModal.style.display = 'flex';
+                } else {
+                    // If no level up, just update the display normally
+                    updateStatsDisplay();
+                }
+            }
+
+            // "DONE" button functionality
+            doneButton.onclick = function() {
+                levelUpModal.style.display = 'none';
+                updateStatsDisplay(); // Update the stats after closing the modal
+            };
+
+            function updateStatsDisplay() {
+                userLevelEl.textContent = userStats.level;
+                userExpEl.textContent = `${userStats.exp} / ${userStats.expToNext}`;
+                userStreakEl.textContent = userStats.streak;
+            }
+
+            // --- START ---
+            init();
+        });
+    </script>
+</body>
+</html>

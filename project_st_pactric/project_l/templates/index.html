@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PowerZone Gym - Transform Your Body</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #f97316;
+            --secondary-color: #dc2626;
+            --dark-bg: #0f172a;
+            --light-text: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--light-text);
+            overflow-x: hidden;
+        }
+
+        /* Video Background Styles */
+        .video-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .video-bg {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            transform: translateX(-50%) translateY(-50%);
+            object-fit: cover;
+            z-index: -1;
+        }
+
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.9));
+            z-index: 0;
+        }
+
+        /* Parallax Container */
+        .parallax-container {
+            position: relative;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .parallax-bg {
+            position: absolute;
+            top: -20%;
+            left: 0;
+            width: 100%;
+            height: 120%;
+            background-size: cover;
+            background-position: center;
+            will-change: transform;
+            z-index: -1;
+        }
+
+        /* Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Image Animation Classes */
+        .img-left {
+            opacity: 0;
+            transform: translateX(-100px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .img-left.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .img-right {
+            opacity: 0;
+            transform: translateX(100px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .img-right.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .img-zoom {
+            opacity: 0;
+            transform: scale(0.8);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .img-zoom.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Text Animation Classes */
+        .text-slide-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .text-slide-up.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .text-fade-in {
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        .text-fade-in.active {
+            opacity: 1;
+        }
+
+        /* Staggered animation for list items */
+        .stagger-item {
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .stagger-item.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Floating animation */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .floating {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        /* Progress bars */
+        .progress-bar {
+            height: 6px;
+            width: 0;
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            transition: width 1.5s ease;
+        }
+
+        .progress-bar.active {
+            width: var(--progress);
+        }
+
+        /* Navigation */
+        .nav-fixed {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 100;
+            background-color: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--dark-bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary-color);
+        }
+
+        /* Class card hover effect */
+        .class-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .class-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        /* Trainer card flip effect */
+        .flip-card {
+            background-color: transparent;
+            perspective: 1000px;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .flip-card:hover .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 0.5rem;
+        }
+
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <header class="nav-fixed py-4 px-6">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="text-2xl font-bold bg-gradient-to-r from-orange-500 to-red-600 bg-clip-text text-transparent">
+                PowerZone
+            </div>
+            <nav class="hidden md:flex space-x-6">
+                <a href="#home" class="hover:text-orange-500 transition">Home</a>
+                <a href="#about" class="hover:text-orange-500 transition">About</a>
+                <a href="#classes" class="hover:text-orange-500 transition">Classes</a>
+                <a href="#trainers" class="hover:text-orange-500 transition">Trainers</a>
+                <a href="#facilities" class="hover:text-orange-500 transition">Facilities</a>
+                <a href="/states" class="hover:text-orange-500 transition">Quits</a>
+                <a href="/login" class="hover:text-orange-500 transition">login</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section with Video Background -->
+    <section id="home" class="parallax-container">
+        <!-- Video Background -->
+        <div class="video-background">
+            <video class="video-bg" autoplay muted loop playsinline>
+                <source src="{{url_for('static',filename='vedio/vedio.mp4')}}" type="video/mp4">
+                <!-- Fallback for browsers that don't support video -->
+                <div class="parallax-bg" style="background-image: url('https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');"></div>
+            </video>
+            <div class="video-overlay"></div>
+        </div>
+        
+        <!-- Content -->
+        <div class="text-center z-10 px-6 relative">
+            <h1 class="text-5xl md:text-7xl font-bold mb-6 text-fade-in">
+                TRANSFORM YOUR BODY
+            </h1>
+            <p class="text-xl md:text-2xl max-w-2xl mx-auto text-fade-in">
+                Push your limits and achieve the impossible at PowerZone Gym
+            </p>
+            <div class="mt-10 floating">
+                <svg class="w-8 h-8 mx-auto animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                </svg>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-20">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl md:text-5xl font-bold text-center mb-16 reveal">
+                About PowerZone
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center mb-16">
+                <div class="img-left">
+                    <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Gym interior" class="rounded-lg shadow-lg">
+                </div>
+                <div class="text-slide-up">
+                    <h3 class="text-3xl font-bold mb-4">State-of-the-Art Facility</h3>
+                    <p class="text-lg mb-4">PowerZone Gym is equipped with the latest fitness technology and equipment to help you achieve your fitness goals. Our spacious facility provides everything you need for a complete workout experience.</p>
+                    <p>From weight training to cardio, group classes to personal training, we have it all under one roof.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <div class="order-2 md:order-1 text-slide-up">
+                    <h3 class="text-3xl font-bold mb-4">Our Philosophy</h3>
+                    <p class="text-lg mb-4">At PowerZone, we believe that fitness is not just about physical strength, but also about mental resilience and overall well-being. Our holistic approach to fitness ensures that you not only look good but also feel great.</p>
+                    <p>Our team of expert trainers is dedicated to helping you unlock your full potential.</p>
+                </div>
+                <div class="order-1 md:order-2 img-right">
+                    <img src="https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Person training" class="rounded-lg shadow-lg">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Classes Section -->
+    <section id="classes" class="py-20 bg-slate-800">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl md:text-5xl font-bold text-center mb-16 reveal">
+                Our Classes
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="class-card bg-slate-700 p-6 rounded-lg reveal">
+                    <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Strength training" class="w-full h-48 object-cover rounded mb-4">
+                    
+                    <h3 class="text-2xl font-bold mb-2">Strength Training</h3>
+                    <p class="text-gray-400">Build muscle and increase your strength with our expertly designed weight training programs.</p>
+                </div>
+                <div class="class-card bg-slate-700 p-6 rounded-lg reveal">
+                    <img src="{{url_for('static',filename='img/download.jpg')}}" alt="Yoga class" class="w-full h-48 object-cover rounded mb-4">
+                    <h3 class="text-2xl font-bold mb-2">Boxing & Footwork</h3>
+                    <p class="text-gray-400">Improve your flexibility, balance, and mental focus with our relaxing yoga classes.</p>
+                </div>
+                <div class="class-card bg-slate-700 p-6 rounded-lg reveal">
+                    <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="HIIT workout" class="w-full h-48 object-cover rounded mb-4">
+                    <h3 class="text-2xl font-bold mb-2">HIIT Cardio</h3>
+                    <p class="text-gray-400">Burn calories and improve your cardiovascular health with our high-intensity interval training.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trainers Section -->
+    <section id="trainers" class="py-20">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl md:text-5xl font-bold text-center mb-16 reveal">
+                Expert Trainers
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="flip-card h-96 reveal">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Trainer 1" class="w-full h-full object-cover rounded-lg">
+                        </div>
+                        <div class="flip-card-back bg-gradient-to-br from-orange-500 to-red-600 p-6 flex flex-col justify-center items-center text-center">
+                            <h3 class="text-2xl font-bold mb-2">Marcus Johnson</h3>
+                            <p class="font-bold mb-2">Strength & Conditioning Coach</p>
+                            <p class="text-sm">10+ years of experience in strength training and bodybuilding. Specializes in helping clients build muscle and increase power.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="flip-card h-96 reveal">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Trainer 2" class="w-full h-full object-cover rounded-lg">
+                        </div>
+                        <div class="flip-card-back bg-gradient-to-br from-orange-500 to-red-600 p-6 flex flex-col justify-center items-center text-center">
+                            <h3 class="text-2xl font-bold mb-2">Gun park</h3>
+                            <p class="font-bold mb-2">boxing & denger's Instructor</p>
+                            <p class="text-sm">Certified yoga instructor with 8 years of experience. Helps clients improve flexibility, balance, and mental well-being.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="flip-card h-96 reveal">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <img src="https://randomuser.me/api/portraits/men/68.jpg" alt="Trainer 3" class="w-full h-full object-cover rounded-lg">
+                        </div>
+                        <div class="flip-card-back bg-gradient-to-br from-orange-500 to-red-600 p-6 flex flex-col justify-center items-center text-center">
+                            <h3 class="text-2xl font-bold mb-2">Mike Chen</h3>
+                            <p class="font-bold mb-2">HIIT & Cardio Specialist</p>
+                            <p class="text-sm">Former athlete turned fitness trainer. Specializes in high-intensity workouts that deliver maximum results in minimum time.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Facilities Section -->
+    <section id="facilities" class="py-20 bg-slate-800">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl md:text-5xl font-bold text-center mb-16 reveal">
+                Our Facilities
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div class="space-y-8">
+                    <div class="reveal">
+                        <h3 class="text-2xl font-bold mb-4">Weight Training Area</h3>
+                        <p>Our spacious weight training area is equipped with a wide range of free weights, machines, and functional training equipment to target every muscle group.</p>
+                    </div>
+                    <div class="reveal">
+                        <h3 class="text-2xl font-bold mb-4">Cardio Theater</h3>
+                        <p>Get your heart pumping in our state-of-the-art cardio theater, featuring the latest treadmills, ellipticals, and stationary bikes with entertainment systems.</p>
+                    </div>
+                    <div class="reveal">
+                        <h3 class="text-2xl font-bold mb-4">Group Fitness Studio</h3>
+                        <p>Join our energetic group fitness classes in our specially designed studio with sprung floors, mirrors, and sound system for an immersive experience.</p>
+                    </div>
+                </div>
+                <div class="img-zoom">
+                    <img src="https://images.unsplash.com/photo-1571902943202-507ec2618e8f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Gym facility" class="rounded-lg shadow-lg">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section with Progress Bars -->
+    <section id="stats" class="py-20">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl md:text-5xl font-bold text-center mb-16 reveal">
+                Our Achievements
+            </h2>
+            
+            <div class="max-w-3xl mx-auto space-y-8">
+                <div class="reveal">
+                    <div class="flex justify-between mb-2">
+                        <span class="text-lg font-semibold">Client Satisfaction</span>
+                        <span class="text-lg">98%</span>
+                    </div>
+                    <div class="w-full bg-gray-700 rounded-full h-2">
+                        <div class="progress-bar" style="--progress: 98%"></div>
+                    </div>
+                </div>
+                
+                <div class="reveal">
+                    <div class="flex justify-between mb-2">
+                        <span class="text-lg font-semibold">Goal Achievement Rate</span>
+                        <span class="text-lg">92%</span>
+                    </div>
+                    <div class="w-full bg-gray-700 rounded-full h-2">
+                        <div class="progress-bar" style="--progress: 92%"></div>
+                    </div>
+                </div>
+                
+                <div class="reveal">
+                    <div class="flex justify-between mb-2">
+                        <span class="text-lg font-semibold">Client Retention</span>
+                        <span class="text-lg">85%</span>
+                    </div>
+                    <div class="w-full bg-gray-700 rounded-full h-2">
+                        <div class="progress-bar" style="--progress: 85%"></div>
+                    </div>
+                </div>
+                
+                <div class="reveal">
+                    <div class="flex justify-between mb-2">
+                        <span class="text-lg font-semibold">Class Attendance</span>
+                        <span class="text-lg">90%</span>
+                    </div>
+                    <div class="w-full bg-gray-700 rounded-full h-2">
+                        <div class="progress-bar" style="--progress: 90%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Staggered List Section -->
+    <section class="py-20 bg-slate-800">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl md:text-5xl font-bold text-center mb-16 reveal">
+                Why Choose PowerZone
+            </h2>
+            
+            <div class="max-w-3xl mx-auto space-y-4">
+                <div class="stagger-item bg-slate-700 p-4 rounded-lg">
+                    <h3 class="text-xl font-bold mb-2">Expert Guidance</h3>
+                    <p>Our certified trainers provide personalized guidance to help you achieve your fitness goals safely and effectively.</p>
+                </div>
+                <div class="stagger-item bg-slate-700 p-4 rounded-lg">
+                    <h3 class="text-xl font-bold mb-2">State-of-the-Art Equipment</h3>
+                    <p>Train with the latest fitness equipment designed for maximum performance and safety.</p>
+                </div>
+                <div class="stagger-item bg-slate-700 p-4 rounded-lg">
+                    <h3 class="text-xl font-bold mb-2">Flexible Membership Options</h3>
+                    <p>Choose from a variety of membership plans to fit your budget and lifestyle.</p>
+                </div>
+                <div class="stagger-item bg-slate-700 p-4 rounded-lg">
+                    <h3 class="text-xl font-bold mb-2">Community Atmosphere</h3>
+                    <p>Join a supportive community of fitness enthusiasts who motivate and inspire each other.</p>
+                </div>
+                <div class="stagger-item bg-slate-700 p-4 rounded-lg">
+                    <h3 class="text-xl font-bold mb-2">Results-Driven Approach</h3>
+                    <p>Our proven training methods deliver real results that you can see and feel.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section
+    <section id="pricing" class="py-20">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl md:text-5xl font-bold text-center mb-16 reveal">
+                Membership Plans
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-slate-800 p-8 rounded-lg text-center reveal">
+                    <h3 class="text-2xl font-bold mb-4">Basic</h3>
+                    <p class="text-4xl font-bold mb-6">$29<span class="text-lg text-gray-400">/month</span></p>
+                    <ul class="text-gray-400 space-y-2 mb-6">
+                        <li>Access to gym floor</li>
+                        <li>Basic equipment</li>
+                        <li>Locker room access</li>
+                    </ul>
+                    <button class="w-full bg-slate-700 hover:bg-slate-600 py-2 rounded-full transition">Sign Up</button>
+                </div>
+                <div class="bg-gradient-to-br from-orange-500 to-red-600 p-8 rounded-lg text-center transform scale-105 reveal">
+                    <h3 class="text-2xl font-bold mb-4">Premium</h3>
+                    <p class="text-4xl font-bold mb-6">$59<span class="text-lg">/month</span></p>
+                    <ul class="font-bold space-y-2 mb-6">
+                        <li>Everything in Basic</li>
+                        <li>All group classes</li>
+                        <li>Personal training session (1/month)</li>
+                        <li>Nutrition consultation</li>
+                    </ul>
+                    <button class="w-full bg-white text-black hover:bg-gray-200 py-2 rounded-full transition">Sign Up</button>
+                </div>
+                <div class="bg-slate-800 p-8 rounded-lg text-center reveal">
+                    <h3 class="text-2xl font-bold mb-4">Elite</h3>
+                    <p class="text-4xl font-bold mb-6">$99<span class="text-lg text-gray-400">/month</span></p>
+                    <ul class="text-gray-400 space-y-2 mb-6">
+                        <li>Everything in Premium</li>
+                        <li>Unlimited personal training</li>
+                        <li>Guest passes (5/month)</li>
+                        <li>Priority class booking</li>
+                    </ul>
+                    <button class="w-full bg-slate-700 hover:bg-slate-600 py-2 rounded-full transition">Sign Up</button>
+                </div>
+            </div>
+        </div>
+    </section> -->
+
+    <!-- Contact Section -->
+    <!-- <section id="contact" class="py-20 bg-slate-800">
+        <div class="container mx-auto px-6 text-center">
+            <h2 class="text-4xl md:text-5xl font-bold mb-8 reveal">
+                Get Started Today
+            </h2>
+            <p class="text-xl max-w-2xl mx-auto mb-12 reveal">
+                Ready to transform your body and life? Join PowerZone Gym today and start your fitness journey with us.
+            </p>
+            <div class="reveal">
+                <button class="bg-gradient-to-r from-orange-500 to-red-600 text-white font-bold py-3 px-8 rounded-full hover:shadow-lg transform hover:scale-105 transition">
+                    Start Your Free Trial
+                </button>
+            </div>
+        </div>
+    </section> -->
+
+    <!-- Footer -->
+    <footer class="py-8 bg-slate-900">
+        <div class="container mx-auto px-6 text-center">
+            <p>&copy; 2023 PowerZone Gym. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Function to check if element is in viewport
+            const isInViewport = (element) => {
+                const rect = element.getBoundingClientRect();
+                return (
+                    rect.top <= (window.innerHeight || document.documentElement.clientHeight) * 0.8 &&
+                    rect.bottom >= 0
+                );
+            };
+
+            // Function to handle animations
+            const handleAnimations = () => {
+                // Handle reveal animations
+                const revealElements = document.querySelectorAll('.reveal');
+                revealElements.forEach(element => {
+                    if (isInViewport(element)) {
+                        element.classList.add('active');
+                    } else {
+                        element.classList.remove('active'); // Remove class when out of view to re-trigger on scroll back
+                    }
+                });
+
+                // Handle image animations
+                const imgLeftElements = document.querySelectorAll('.img-left');
+                imgLeftElements.forEach(element => {
+                    if (isInViewport(element)) {
+                        element.classList.add('active');
+                    } else {
+                        element.classList.remove('active');
+                    }
+                });
+
+                const imgRightElements = document.querySelectorAll('.img-right');
+                imgRightElements.forEach(element => {
+                    if (isInViewport(element)) {
+                        element.classList.add('active');
+                    } else {
+                        element.classList.remove('active');
+                    }
+                });
+
+                const imgZoomElements = document.querySelectorAll('.img-zoom');
+                imgZoomElements.forEach(element => {
+                    if (isInViewport(element)) {
+                        element.classList.add('active');
+                    } else {
+                        element.classList.remove('active');
+                    }
+                });
+
+                // Handle text animations
+                const textSlideElements = document.querySelectorAll('.text-slide-up');
+                textSlideElements.forEach(element => {
+                    if (isInViewport(element)) {
+                        element.classList.add('active');
+                    } else {
+                        element.classList.remove('active');
+                    }
+                });
+
+                const textFadeElements = document.querySelectorAll('.text-fade-in');
+                textFadeElements.forEach(element => {
+                    if (isInViewport(element)) {
+                        element.classList.add('active');
+                    } else {
+                        element.classList.remove('active');
+                    }
+                });
+
+                // Handle progress bars
+                const progressBars = document.querySelectorAll('.progress-bar');
+                progressBars.forEach(element => {
+                    if (isInViewport(element)) {
+                        element.classList.add('active');
+                    } else {
+                        element.classList.remove('active');
+                    }
+                });
+
+                // Handle staggered list items
+                const staggerItems = document.querySelectorAll('.stagger-item');
+                staggerItems.forEach((element, index) => {
+                    if (isInViewport(element)) {
+                        setTimeout(() => {
+                            element.classList.add('active');
+                        }, index * 100); // Stagger the animation
+                    } else {
+                        element.classList.remove('active');
+                    }
+                });
+            };
+
+            // Initial check on page load
+            handleAnimations();
+
+            // Check animations on scroll
+            window.addEventListener('scroll', handleAnimations);
+
+            // Smooth scrolling for navigation links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>

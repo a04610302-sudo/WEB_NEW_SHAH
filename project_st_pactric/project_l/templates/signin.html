@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apex Fitness - Member Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent-color: #f97316; /* Orange-500 */
+            --dark-bg: #0f172a; /* Slate-900 */
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--dark-bg);
+            color: #e2e8f0;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Bebas Neue', cursive;
+            letter-spacing: 1px;
+        }
+
+        /* Animated Background */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+
+        .animated-bg::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background-image: 
+                radial-gradient(circle, rgba(249, 115, 22, 0.1) 1px, transparent 1px),
+                radial-gradient(circle, rgba(249, 115, 22, 0.05) 2px, transparent 2px);
+            background-size: 50px 50px, 100px 100px;
+            animation: bg-move 30s linear infinite;
+        }
+
+        @keyframes bg-move {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Form Styles */
+        .login-container {
+            background-color: rgba(30, 41, 59, 0.8); /* Slate-800 with opacity */
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(249, 115, 22, 0.3);
+        }
+
+        .input-field {
+            background-color: rgba(51, 65, 85, 0.5); /* Slate-700 with opacity */
+            border: 1px solid #475569; /* Slate-600 */
+            color: #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.25);
+            background-color: rgba(51, 65, 85, 0.8);
+        }
+
+        /* Success Message Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .success-message {
+            animation: fadeIn 0.8s ease-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center">
+
+    <!-- Animated Background -->
+    <div class="animated-bg"></div>
+
+    <!-- Main Content: Login Form -->
+    <main id="login-page" class="w-full max-w-md mx-auto p-6">
+        <div class="login-container p-8 rounded-2xl shadow-2xl">
+            <!-- Logo and Title -->
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-black text-white">APEX<span class="text-orange-500">FITNESS</span></h1>
+                <p class="text-gray-400 mt-2">MEMBER SIGN up  PORTAL</p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="space-y-6">
+                <div>
+                    <label for="username" class="block text-sm font-medium mb-2">Username</label>
+                    <input type="text" id="username" name="username" required class="input-field w-full px-4 py-3 rounded-lg">
+                </div>
+                  <div>
+                    <label for="gmail" class="block text-sm font-medium mb-2">Email</label>
+                    <input type="text" id="gmail" name="gmail" required class="input-field w-full px-4 py-3 rounded-lg">
+                </div>
+                <div>
+                    <label for="password" class="block text-sm font-medium mb-2">Password</label>
+                    <input type="password" id="password" name="password" required class="input-field w-full px-4 py-3 rounded-lg">
+                </div>
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <input id="remember-me" name="remember-me" type="checkbox" class="h-4 w-4 text-orange-500 focus:ring-orange-500 border-gray-600 rounded">
+                        <label for="remember-me" class="ml-2 block text-sm text-gray-400">Remember me</label>
+                    </div>
+                    <div class="text-sm">
+                        <a href="#" class="font-medium text-orange-500 hover:text-orange-400">Forgot password?</a>
+                    </div>
+                </div>
+                  <a href="/" class="block">
+                <button type="button" class="w-full bg-orange-500 hover:bg-orange-600 text-black font-bold py-3 px-4 rounded-lg transition transform hover:scale-105">
+                    SIGN IN
+               
+                </button>
+              </a>
+            </form>
+            
+            <p class="text-center text-gray-500 text-sm mt-6">Demo: Use any  <a style="color: rgb(57, 183, 255);" href="/login">login</a> username/password.</p>
+        </div>
+    </main>
+
+    <!-- Success Message (Initially Hidden) -->
+    <!-- <div id="success-page" class="w-full max-w-md mx-auto p-6 hidden">
+        <div class="login-container p-8 rounded-2xl shadow-2xl text-center success-message">
+            <svg class="w-20 h-20 text-green-500 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <h2 class="text-3xl font-black mb-2">LOGIN SUCCESSFUL</h2>
+            <p class="text-xl text-orange-500 mb-6">Welcome back, <strong id="user-display"></strong>!</p>
+            <p class="text-gray-400 mb-8">You are now being redirected to your dashboard...</p>
+            <button id="logout-btn" class="bg-slate-700 hover:bg-slate-600 text-white font-bold py-2 px-6 rounded-full transition">
+                Log Out
+            </button>
+            <a href="code.html">home page</a>
+        </div>
+    </div> -->
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DOM Elements ---
+            const loginPage = document.getElementById('login-page');
+            const successPage = document.getElementById('success-page');
+            const loginForm = document.getElementById('login-form');
+            const userDisplay = document.getElementById('user-display');
+            const logoutBtn = document.getElementById('logout-btn');
+
+            // --- Event Handlers ---
+            const handleLogin = (event) => {
+                event.preventDefault();
+                const username = event.target.username.value;
+                
+                if (username) {
+                    // Display username in success message
+                    userDisplay.textContent = username;
+                    
+                    // Hide login form and show success message
+                    loginPage.classList.add('hidden');
+                    successPage.classList.remove('hidden');
+                }
+            };
+
+            const handleLogout = () => {
+                // Reset form
+                loginForm.reset();
+                
+                // Hide success message and show login form
+                successPage.classList.add('hidden');
+                loginPage.classList.remove('hidden');
+            };
+
+            // --- Event Listeners ---
+            loginForm.addEventListener('submit', handleLogin);
+            logoutBtn.addEventListener('click', handleLogout);
+        });
+    </script>
+
+</body>
+</html>
